@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+﻿import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -13,9 +13,9 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — AI App Builder" },
+      { title: "Sign in ג€” AI App Builder" },
       { name: "description", content: "Sign in to build, save and publish your AI-generated apps." },
-      { property: "og:title", content: "Sign in — AI App Builder" },
+      { property: "og:title", content: "Sign in ג€” AI App Builder" },
       { property: "og:description", content: "Sign in to build, save and publish your AI-generated apps." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -59,10 +59,11 @@ function AuthPage() {
   };
 
   const google = async () => {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (r.error) return toast.error(r.error.message ?? "Google sign-in failed");
-    if (r.redirected) return;
-    navigate({ to: "/builder" });
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/builder" },
+    });
+    if (error) toast.error(error.message ?? "Google sign-in failed");
   };
 
   return (
@@ -73,21 +74,24 @@ function AuthPage() {
           <h1 className="font-display text-2xl font-semibold">{mode === "in" ? t("signIn") : t("signUp")}</h1>
           {sent ? (
             <p className="mt-4 text-sm text-muted-foreground">
-              {lang === "ar" ? "تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول." : "Check your email to confirm your account, then sign in."}
+              {lang === "ar" ? "״×״­‚‚ …† ״¨״±״¯ƒ ״§„״¥„ƒ״×״±ˆ† „״×״£ƒ״¯ ״§„״­״³״§״¨״ ״«… ״³״¬‘„ ״§„״¯״®ˆ„." : "Check your email to confirm your account, then sign in."}
             </p>
           ) : (
             <>
               <Button type="button" variant="outline" onClick={google} className="google-button mt-5 h-10 w-full gap-[10px] px-3 text-sm font-medium">
-                <GoogleG /> {lang === 'ar' ? 'المتابعة باستخدام Google' : 'Continue with Google'}
+                <GoogleG /> {lang === 'ar' ? '״§„…״×״§״¨״¹״© ״¨״§״³״×״®״¯״§… Google' : 'Continue with Google'}
               </Button>
-              <Button type="button" variant="outline" className="mt-2 w-full" onClick={async () => { const r = await lovable.auth.signInWithOAuth('lovable', { redirect_uri: window.location.origin }); if (r.error) toast.error(r.error.message); else if (!r.redirected) navigate({ to: '/builder' }); }}> {lang === 'ar' ? 'المتابعة باستخدام Lovable' : 'Continue with Lovable'}</Button>
-              <div className="my-4 text-center text-xs text-muted-foreground">— {lang === "ar" ? "أو" : "or"} —</div>
+              <Button type="button" variant="outline" className="mt-2 w-full gap-2" onClick={async () => { const { error } = await supabase.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: window.location.origin + '/builder' } }); if (error) toast.error(error.message); }}>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.54.12-3.21 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.67.25 2.9.12 3.21.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .5Z"/></svg>
+                {lang === 'ar' ? 'المتابعة باستخدام GitHub' : 'Continue with GitHub'}
+              </Button>
+              <div className="my-4 text-center text-xs text-muted-foreground">ג€” {lang === "ar" ? "״£ˆ" : "or"} ג€”</div>
               <form onSubmit={submit} className="space-y-3">
                 {mode === "up" && (
-                  <div className="space-y-1.5"><Label>{lang === "ar" ? "الاسم" : "Name"}</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
+                  <div className="space-y-1.5"><Label>{lang === "ar" ? "״§„״§״³…" : "Name"}</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
                 )}
                 <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
-                <div className="space-y-1.5"><Label>{lang === "ar" ? "كلمة المرور" : "Password"}</Label><Input type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+                <div className="space-y-1.5"><Label>{lang === "ar" ? "ƒ„…״© ״§„…״±ˆ״±" : "Password"}</Label><Input type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
                 <Button className="w-full" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}{mode === "in" ? t("signIn") : t("signUp")}</Button>
               </form>
               <button className="mt-4 w-full text-sm text-primary hover:underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
@@ -100,3 +104,5 @@ function AuthPage() {
     </div>
   );
 }
+
+
