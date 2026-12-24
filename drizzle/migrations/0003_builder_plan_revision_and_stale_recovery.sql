@@ -1,0 +1,10 @@
+CREATE OR REPLACE FUNCTION public.revise_builder_plan(_job_id uuid,_plan text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF auth.uid() IS NULL OR length(trim(_plan))=0 OR length(_plan)>16000 THEN RAISE EXCEPTION 'Invalid plan'; END IF; UPDATE public.builder_jobs SET plan=trim(_plan),updated_at=now() WHERE id=_job_id AND user_id=auth.uid() AND public.owns_project(project_id) AND status='awaiting_approval'; IF NOT FOUND THEN RAISE EXCEPTION 'Only unapproved plans can be edited'; END IF; END $$;
+REVOKE ALL ON FUNCTION public.revise_builder_plan(uuid,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.revise_builder_plan(uuid,text) TO authenticated;
+CREATE OR REPLACE FUNCTION public.claim_builder_job(_job_id uuid DEFAULT NULL) RETURNS SETOF public.builder_jobs LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+ IF EXISTS(SELECT 1 FROM public.builder_queue_state WHERE paused) THEN RETURN; END IF;
+ UPDATE public.builder_jobs SET status='failed',error='The work limit was reached. Files and progress are saved.',lease_token=NULL,lease_until=NULL WHERE attempts>=12 AND status IN ('queued','running','planning') AND (lease_until IS NULL OR lease_until<now());
+ RETURN QUERY WITH candidate AS (SELECT id FROM public.builder_jobs WHERE (_job_id IS NULL OR id=_job_id) AND (status IN ('planning','queued') OR (status='running' AND lease_until<now())) AND (lease_until IS NULL OR lease_until<now()) AND attempts<12 ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE public.builder_jobs j SET lease_token=gen_random_uuid(),lease_until=now()+interval '5 minutes',status=CASE WHEN approved_at IS NULL THEN 'planning' ELSE 'running' END,attempts=attempts+1,updated_at=now() FROM candidate c WHERE j.id=c.id RETURNING j.*;
+END $$;
+REVOKE ALL ON FUNCTION public.claim_builder_job(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_builder_job(uuid) TO service_role;

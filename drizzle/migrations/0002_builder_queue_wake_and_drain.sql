@@ -1,0 +1,5 @@
+CREATE OR REPLACE FUNCTION public.builder_wake_queue() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NEW.status IN ('planning','queued') THEN PERFORM cron.alter_job(1,active:=true); END IF; RETURN NEW; END $$;
+CREATE TRIGGER builder_wake_queue AFTER INSERT OR UPDATE OF status ON public.builder_jobs FOR EACH ROW EXECUTE FUNCTION public.builder_wake_queue();
+CREATE OR REPLACE FUNCTION public.builder_drain_queue() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NOT EXISTS(SELECT 1 FROM public.builder_jobs WHERE status IN ('planning','queued','running')) OR EXISTS(SELECT 1 FROM public.builder_queue_state WHERE paused) THEN PERFORM cron.alter_job(1,active:=false); END IF; END $$;
+REVOKE ALL ON FUNCTION public.builder_drain_queue() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.builder_drain_queue() TO service_role;

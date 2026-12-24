@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794240459068,
+      "tag": "0000_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794461211524,
+      "tag": "0001_builder_durable_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794554315405,
+      "tag": "0002_builder_queue_wake_and_drain",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794647836243,
+      "tag": "0003_builder_plan_revision_and_stale_recovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796275312275,
+      "tag": "0004_add_ollama_models_and_builder_lessons",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796845817905,
+      "tag": "0005_admin_roles",
+      "breakpoints": true
+    }
+  ]
+}
